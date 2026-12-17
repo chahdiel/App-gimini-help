@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مدرستي برو" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <title>مدرستي برو | نظام إدارة المدرسة الخاصة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">🎓</div>
+        <div>
+          <h1>مدرستي برو</h1>
+          <span>إدارة المدرسة الخاصة</span>
+        </div>
+      </div>
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-btn active" data-tab="dashboard">📊 لوحة القيادة</button>
+        <button class="nav-btn" data-tab="students">👨‍🎓 التلاميذ والحضور</button>
+        <button class="nav-btn" data-tab="fees">💳 الرسوم الدراسية</button>
+        <button class="nav-btn" data-tab="teachers">👩‍🏫 أجور الأساتذة</button>
+        <button class="nav-btn" data-tab="holidays">📅 لائحة العطل والجداول</button>
+        <button class="nav-btn" data-tab="grades">📝 النقط والنتائج</button>
+        <button class="nav-btn" data-tab="transport">🚌 النقل المدرسي</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-outline full-width" id="exportDataBtn">⬇️ تصدير نسخة احتياطية (JSON)</button>
+        <label class="btn btn-outline full-width import-label">
+          ⬆️ استيراد بيانات
+          <input type="file" id="importDataInput" accept=".json" hidden />
+        </label>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="القائمة">☰</button>
+        <div class="topbar-title">
+          <h2 id="pageTitle">لوحة القيادة الشاملة</h2>
+          <p id="currentDateDisplay"></p>
+        </div>
+        <div class="topbar-actions">
+          <span class="badge badge-success">جاهز للعمل بدون إنترنت (PWA)</span>
+        </div>
+      </header>
+
+      <!-- 1. لوحة القيادة -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="two-col-grid">
+          <div class="card">
+            <h3>⚠️ تلاميذ متأخرون عن سداد الرسوم</h3>
+            <div id="unpaidSummaryList" class="list-stack"></div>
+          </div>
+          <div class="card">
+            <h3>📅 العطل المدرسية القادمة</h3>
+            <div id="upcomingHolidaysList" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. التلاميذ والحضور -->
+      <section class="tab-panel" id="tab-students">
+        <div class="section-header">
+          <div class="filters-row">
+            <input type="date" id="attendanceDate" class="input" />
+            <select id="levelFilter" class="input">
+              <option value="all">كل المستويات</option>
+              <option value="الأولى ابتدائي">الأولى ابتدائي</option>
+              <option value="الثانية ابتدائي">الثانية ابتدائي</option>
+              <option value="الثالثة ابتدائي">الثالثة ابتدائي</option>
+              <option value="الأولى إعدادي">الأولى إعدادي</option>
+            </select>
+            <input type="text" id="studentSearch" class="input" placeholder="بحث باسم التلميذ..." />
+          </div>
+          <button class="btn btn-primary" id="openAddStudentBtn">+ إضافة تلميذ جديد</button>
+        </div>
+        <div class="card table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم الكامل</th>
+                <th>المستوى</th>
+                <th>هاتف ولي الأمر</th>
+                <th>حالة اليوم</th>
+                <th>إجمالي الغيابات</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. الرسوم الدراسية -->
+      <section class="tab-panel" id="tab-fees">
+        <div class="section-header">
+          <div class="filters-row">
+            <select id="feeStatusFilter" class="input">
+              <option value="all">جميع الحالات</option>
+              <option value="paid">مسدد بالكامل ✅</option>
+              <option value="partial">دفع جزئي ⏳</option>
+              <option value="unpaid">غير مسدد ❌</option>
+            </select>
+            <select id="feeMonthSelect" class="input">
+              <option value="شتنبر">شتنبر</option>
+              <option value="أكتوبر">أكتوبر</option>
+              <option value="نونبر">نونبر</option>
+              <option value="دجنبر" selected>دجنبر</option>
+              <option value="يناير">يناير</option>
+              <option value="فبراير">فبراير</option>
+              <option value="مارس">مارس</option>
+              <option value="أبريل">أبريل</option>
+              <option value="ماي">ماي</option>
+              <option value="يونيو">يونيو</option>
+            </select>
+          </div>
+          <div class="summary-pill" id="feesSummaryPill"></div>
+        </div>
+        <div class="card table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>التلميذ</th>
+                <th>المستوى</th>
+                <th>الواجب الشهري (د.م)</th>
+                <th>المبلغ المؤدى (د.م)</th>
+                <th>الباقي (د.م)</th>
+                <th>الحالة</th>
+                <th>تحديث الدفع</th>
+              </tr>
+            </thead>
+            <tbody id="feesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. أجور الأساتذة -->
+      <section class="tab-panel" id="tab-teachers">
+        <div class="section-header">
+          <h3>إدارة الأساتذة واحتساب الأجور الشهرية</h3>
+          <button class="btn btn-primary" id="openAddTeacherBtn">+ إضافة أستاذ</button>
+        </div>
+        <div class="card table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>الأستاذ(ة)</th>
+                <th>المادة</th>
+                <th>نوع العقد</th>
+                <th>الأجر الأساسي / سعر الساعة</th>
+                <th>الساعات / الإضافي</th>
+                <th>الخصومات (د.م)</th>
+                <th>صافي الأجر المستحق</th>
+                <th>حالة الصرف</th>
+              </tr>
+            </thead>
+            <tbody id="teachersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. لائحة العطل والجداول -->
+      <section class="tab-panel" id="tab-holidays">
+        <div class="section-header">
+          <h3>لائحة العطل المدرسية والرسمية (الموسم الدراسي)</h3>
+          <button class="btn btn-primary" id="openAddHolidayBtn">+ إضافة عطلة / حدث</button>
+        </div>
+        <div class="card table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم العطلة / المناسبة</th>
+                <th>النوع</th>
+                <th>تاريخ البداية</th>
+                <th>تاريخ النهاية</th>
+                <th>المدة (أيام)</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="holidaysTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. النقط والنتائج -->
+      <section class="tab-panel" id="tab-grades">
+        <div class="section-header">
+          <h3>رصد نقط المراقبة المستمرة والنتائج</h3>
+          <button class="btn btn-primary" id="openAddGradeBtn">+ تسجيل نقطة</button>
+        </div>
+        <div class="card table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>التلميذ</th>
+                <th>المادة</th>
+                <th>الدورة</th>
+                <th>النقطة / 20</th>
+                <th>الملاحظة التربوية</th>
+              </tr>
+            </thead>
+            <tbody id="gradesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. النقل المدرسي -->
+      <section class="tab-panel" id="tab-transport">
+        <div class="section-header">
+          <h3>تتبع خطوط واشتراكات النقل المدرسي</h3>
+          <button class="btn btn-primary" id="openAddTransportBtn">+ إضافة اشتراك نقل</button>
+        </div>
+        <div class="card table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>التلميذ</th>
+                <th>الخط / الحي</th>
+                <th>واجب النقل (د.م)</th>
+                <th>حالة الاشتراك</th>
+                <th>تغيير الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="transportTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة منبثقة عامة -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">إضافة</h3>
+        <button class="close-modal" id="closeModalBtn">✕</button>
+      </div>
+      <form id="modalForm" class="modal-body"></form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
